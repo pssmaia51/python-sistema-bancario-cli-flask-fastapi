@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema Bancário — Painel Web (Flask + SQLite)</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121a2f;
+      --surface-2: #18223d;
+      --border: #27355c;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, var(--bg), #0e162b 60%, #101b38);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 16px 48px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .header-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background 0.15s ease, transform 0.05s ease, opacity 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    button:disabled,
+    input:disabled,
+    select:disabled {
+      opacity: 0.46;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #06281e;
+    }
+
+    .btn-warning {
+      background: var(--warning);
+      color: #271700;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .hint-contexto {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      min-height: 1.2em;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.ok {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    .feedback.err {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .contas-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .conta-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .saldo {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #93c5fd;
+    }
+
+    .status-ativa {
+      color: var(--success);
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+
+    .status-inativa {
+      color: var(--danger);
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+
+    pre.extrato {
+      background: #080d1a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      color: #cbd5e1;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.88rem;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Sistema Bancário — Painel Web</h1>
+        <p>Conectado ao Python + SQLite (<code>banco_estudos.db</code>) com autenticação e transações atômicas</p>
+      </div>
+      <div class="header-badges">
+        <div class="badge" id="usuario-logado-badge">Sessão: Deslogado</div>
+        <div class="badge" id="cliente-ativo-badge">Cliente ativo: Nenhum</div>
+        <button class="btn-ghost" id="btn-logout" style="display: none;">Logout</button>
+      </div>
+    </header>
+
+    <!-- 0. Acesso / Autenticação -->
+    <section class="card" style="margin-bottom: 20px;">
+      <h2>0. Acesso e Usuários</h2>
+      <div class="grid" style="margin-bottom: 0;">
+        <div>
+          <div class="form-group">
+            <label for="auth-username">Nome de usuário</label>
+            <input id="auth-username" type="text" placeholder="Ex.: paulo_maia" autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label for="auth-senha">Senha</label>
+            <input id="auth-senha" type="password" placeholder="Digite sua senha" autocomplete="current-password" />
+          </div>
+          <div class="form-group">
+            <label for="auth-papel">Papel (para novo cadastro)</label>
+            <select id="auth-papel">
+              <option value="cliente">cliente</option>
+              <option value="admin">admin</option>
+            </select>
+          </div>
+          <div class="btn-row">
+            <button class="btn-primary" id="btn-login">Entrar (Login)</button>
+            <button class="btn-ghost" id="btn-registrar-usuario">Cadastrar Usuário</button>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; justify-content: center; gap: 8px; color: var(--muted); font-size: 0.9rem;">
+          <p><strong style="color: var(--text);">Papel cliente:</strong> opera apenas nas contas do titular informado, exigindo contas ativas e saldo suficiente.</p>
+          <p><strong style="color: var(--text);">Papel admin:</strong> pode ativar/desativar contas e executar operações administrativas registradas no histórico.</p>
+        </div>
+      </div>
+      <div class="feedback" id="fb-auth"></div>
+    </section>
+
+    <div class="grid">
+      <!-- 1. Cliente -->
+      <section class="card">
+        <h2>1. Cliente</h2>
+        <div class="form-group">
+          <label for="nome-cliente">Nome completo</label>
+          <input id="nome-cliente" type="text" placeholder="Ex.: Ana Souza" />
+        </div>
+        <div class="form-group">
+          <label for="cpf-cliente">CPF (11 dígitos válidos)</label>
+          <input id="cpf-cliente" type="text" maxlength="11" placeholder="Ex.: 52998224725" />
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" id="btn-cadastrar-cliente">Cadastrar Cliente</button>
+          <button class="btn-ghost" id="btn-buscar-cliente">Buscar no BD</button>
+        </div>
+        <div class="feedback" id="fb-cliente"></div>
+      </section>
+
+      <!-- 2. Conta -->
+      <section class="card">
+        <h2>2. Nova Conta</h2>
+        <div class="form-group">
+          <label for="numero-conta">Número da conta</label>
+          <input id="numero-conta" type="text" placeholder="Ex.: 1001-0" />
+        </div>
+        <div class="form-group">
+          <label for="agencia-conta">Agência</label>
+          <input id="agencia-conta" type="text" placeholder="Ex.: 0001" />
+        </div>
+        <div class="form-group">
+          <label for="tipo-conta">Tipo de conta</label>
+          <select id="tipo-conta">
+            <option value="Corrente">Corrente</option>
+            <option value="Poupança">Poupança</option>
+          </select>
+        </div>
+        <button class="btn-primary" id="btn-criar-conta">Criar e Vincular Conta</button>
+        <div class="feedback" id="fb-conta"></div>
+      </section>
+
+      <!-- 3. Operações -->
+      <section class="card">
+        <h2>3. Operações Bancárias</h2>
+        <div class="form-group">
+          <label for="conta-origem">Conta principal / origem</label>
+          <select id="conta-origem"></select>
+        </div>
+        <div class="form-group">
+          <label for="conta-destino">Conta destino (número da conta)</label>
+          <input id="conta-destino" type="text" placeholder="Ex.: 2001-0" />
+        </div>
+        <div class="form-group">
+          <label for="valor-operacao">Valor (R$)</label>
+          <input id="valor-operacao" type="text" placeholder="Ex.: 150.00 ou 150,00" />
+        </div>
+        <div class="form-group">
+          <label for="descricao-operacao">Descrição (opcional)</label>
+          <input id="descricao-operacao" type="text" placeholder="Ex.: Pagamento ou reserva" />
+        </div>
+        <div class="btn-row">
+          <button class="btn-success" id="btn-depositar">Depositar</button>
+          <button class="btn-warning" id="btn-sacar">Sacar</button>
+          <button class="btn-primary" id="btn-transferir">Transferir</button>
+        </div>
+        <p class="hint-contexto" id="dica-operacoes"></p>
+        <div class="feedback" id="fb-operacao"></div>
+      </section>
+    </div>
+
+    <!-- Contas do Cliente -->
+    <section class="card" style="margin-bottom: 20px;">
+      <h2>Contas do Cliente Ativo</h2>
+      <div class="contas-lista" id="lista-contas">
+        <p style="color: var(--muted); font-size: 0.9rem;">Faça login e cadastre ou busque um cliente para visualizar as contas.</p>
+      </div>
+    </section>
+
+    <!-- Extrato e Histórico -->
+    <section class="card">
+      <h2>Extrato e Histórico de Transações</h2>
+      <div class="btn-row" style="margin-bottom: 12px; margin-top: 0;">
+        <button class="btn-ghost" data-filtro="Todas">Todas</button>
+        <button class="btn-ghost" data-filtro="Deposito">Depósitos</button>
+        <button class="btn-ghost" data-filtro="Saque">Saques</button>
+        <button class="btn-ghost" data-filtro="Transferencia">Transferências</button>
+      </div>
+      <pre class="extrato" id="extrato-saida">=== EXTRATO BANCÁRIO ===
+Faça login para consultar o histórico.</pre>
+    </section>
+  </div>
+
+  <script>
+    const estado = {
+      usuario: null,
+      cliente: null,
+      filtroAtual: "Todas"
+    };
+
+    function mostrarFeedback(id, msg, tipo = "ok") {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.className = `feedback show ${tipo}`;
+    }
+
+    function limparCampos(ids) {
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      }
+    }
+
+    function limparTodosFormularios() {
+      limparCampos([
+        "auth-username",
+        "auth-senha",
+        "nome-cliente",
+        "cpf-cliente",
+        "numero-conta",
+        "agencia-conta",
+        "conta-destino",
+        "valor-operacao",
+        "descricao-operacao"
+      ]);
+    }
+
+    async function apiFetch(url, opcoes = {}) {
+      const resp = await fetch(url, {
+        headers: { "Content-Type": "application/json" },
+        ...opcoes
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        throw new Error(data.erro || `Erro HTTP ${resp.status}`);
+      }
+      return data;
+    }
+
+    function obterContaSelecionadaObjeto() {
+      if (!estado.cliente || !estado.cliente.contas) return null;
+      const numero = document.getElementById("conta-origem").value;
+      return estado.cliente.contas.find((c) => c.numero === numero) || null;
+    }
+
+    function aplicarEstadoControles() {
+      const logado = Boolean(estado.usuario);
+      const ehAdmin = logado && estado.usuario.papel === "admin";
+      const temCliente = logado && Boolean(estado.cliente);
+      const contas = temCliente && Array.isArray(estado.cliente.contas) ? estado.cliente.contas : [];
+      const contaAtual = contas.length > 0 ? obterContaSelecionadaObjeto() : null;
+      const contaAtiva = Boolean(contaAtual && contaAtual.ativa);
+      const temValor = Boolean(document.getElementById("valor-operacao").value.trim());
+      const temDestino = Boolean(document.getElementById("conta-destino").value.trim());
+
+      // 0. Acesso / Sessão
+      document.getElementById("auth-username").disabled = logado;
+      document.getElementById("auth-senha").disabled = logado;
+      document.getElementById("auth-papel").disabled = logado;
+      document.getElementById("btn-login").disabled = logado;
+      document.getElementById("btn-registrar-usuario").disabled = logado;
+      document.getElementById("btn-logout").style.display = logado ? "inline-block" : "none";
+
+      // 1. Cliente
+      document.getElementById("nome-cliente").disabled = !logado;
+      document.getElementById("cpf-cliente").disabled = !logado;
+      document.getElementById("btn-cadastrar-cliente").disabled = !logado;
+      document.getElementById("btn-buscar-cliente").disabled = !logado;
+
+      // 2. Nova Conta
+      document.getElementById("numero-conta").disabled = !temCliente;
+      document.getElementById("agencia-conta").disabled = !temCliente;
+      document.getElementById("tipo-conta").disabled = !temCliente;
+      document.getElementById("btn-criar-conta").disabled = !temCliente;
+
+      // 3. Operações
+      document.getElementById("conta-origem").disabled = !temCliente || contas.length === 0;
+      document.getElementById("conta-destino").disabled = !temCliente || !contaAtual || !contaAtiva;
+      document.getElementById("valor-operacao").disabled = !temCliente || !contaAtual || !contaAtiva;
+      document.getElementById("descricao-operacao").disabled = !temCliente || !contaAtual || !contaAtiva;
+
+      const podeMovimentar = Boolean(temCliente && contaAtual && contaAtiva && temValor);
+      document.getElementById("btn-depositar").disabled = !podeMovimentar;
+      document.getElementById("btn-sacar").disabled = !podeMovimentar;
+      document.getElementById("btn-transferir").disabled = !(podeMovimentar && temDestino);
+
+      const dica = document.getElementById("dica-operacoes");
+      if (!logado) {
+        dica.textContent = "Faça login para habilitar as operações.";
+      } else if (!temCliente) {
+        dica.textContent = "Cadastre ou busque um cliente para carregar contas.";
+      } else if (!contaAtual) {
+        dica.textContent = "Crie uma conta para o cliente ativo para realizar operações.";
+      } else if (!contaAtiva) {
+        dica.textContent = `Conta ${contaAtual.numero} está inativa: movimentações bloqueadas até reativação${ehAdmin ? "." : " (requer admin)."}`;
+      } else if (!temValor) {
+        dica.textContent = "Informe um valor para habilitar Depósito e Saque (e conta destino para Transferência).";
+      } else if (!temDestino) {
+        dica.textContent = "Informe a conta destino para habilitar Transferir.";
+      } else {
+        dica.textContent = `Pronto para operar na conta ${contaAtual.numero}.`;
+      }
+
+      // Botões Ativar / Desativar conta (somente admin)
+      document.querySelectorAll("[data-toggle-status]").forEach((btn) => {
+        btn.disabled = !ehAdmin;
+        btn.title = ehAdmin
+          ? "Alterar status da conta"
+          : "Apenas usuários 'admin' podem ativar ou desativar contas";
+      });
+
+      // Filtros do extrato
+      document.querySelectorAll("[data-filtro]").forEach((btn) => {
+        btn.disabled = !logado;
+      });
+    }
+
+    function atualizarCabecalho() {
+      const badgeUser = document.getElementById("usuario-logado-badge");
+      const badgeCli = document.getElementById("cliente-ativo-badge");
+
+      if (estado.usuario) {
+        badgeUser.textContent = `Usuário: ${estado.usuario.username} [${estado.usuario.papel}]`;
+      } else {
+        badgeUser.textContent = "Sessão: Deslogado";
+      }
+
+      if (estado.cliente) {
+        badgeCli.textContent = `Cliente ativo: ${estado.cliente.nome} (CPF: ${estado.cliente.cpf})`;
+      } else {
+        badgeCli.textContent = "Cliente ativo: Nenhum";
+      }
+
+      aplicarEstadoControles();
+    }
+
+    function renderizarContas() {
+      const lista = document.getElementById("lista-contas");
+      const selOrigem = document.getElementById("conta-origem");
+      const valorAnterior = selOrigem.value;
+      selOrigem.innerHTML = "";
+
+      if (!estado.cliente || !estado.cliente.contas || estado.cliente.contas.length === 0) {
+        lista.innerHTML = '<p style="color: var(--muted); font-size: 0.9rem;">Nenhuma conta vinculada ao cliente ativo.</p>';
+        aplicarEstadoControles();
+        return;
+      }
+
+      lista.innerHTML = "";
+      estado.cliente.contas.forEach((conta) => {
+        const div = document.createElement("div");
+        div.className = "conta-item";
+        div.innerHTML = `
+          <div>
+            <strong>Conta ${conta.numero}</strong> • Agência ${conta.agencia} • ${conta.tipo}<br>
+            <span class="${conta.ativa ? "status-ativa" : "status-inativa"}">${conta.ativa ? "Ativa" : "Inativa"}</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span class="saldo">R$ ${conta.saldo}</span>
+            <button class="btn-ghost" data-toggle-status onclick="alternarStatusConta('${conta.numero}', ${!conta.ativa})">
+              ${conta.ativa ? "Desativar" : "Ativar"}
+            </button>
+          </div>
+        `;
+        lista.appendChild(div);
+        selOrigem.add(new Option(`${conta.numero} (${conta.tipo} - R$ ${conta.saldo})`, conta.numero));
+      });
+
+      if (valorAnterior && estado.cliente.contas.some((c) => c.numero === valorAnterior)) {
+        selOrigem.value = valorAnterior;
+      }
+
+      aplicarEstadoControles();
+    }
+
+    async function carregarExtrato(filtro = estado.filtroAtual) {
+      estado.filtroAtual = filtro;
+      const saida = document.getElementById("extrato-saida");
+      if (!estado.usuario) {
+        saida.textContent = "=== EXTRATO BANCÁRIO ===\nFaça login para consultar o histórico.";
+        return;
+      }
+      try {
+        const data = await apiFetch(`/api/transacoes?tipo=${encodeURIComponent(filtro)}`);
+        const linhas = ["=== EXTRATO BANCÁRIO ==="];
+        if (!data.transacoes || data.transacoes.length === 0) {
+          linhas.push(filtro === "Todas" ? "Nenhuma transação registrada." : `Nenhuma transação do tipo '${filtro}'.`);
+        } else {
+          for (const t of data.transacoes) {
+            const desc = t.descricao ? ` | Descrição: ${t.descricao}` : "";
+            linhas.push(`- Tipo: ${t.tipo} | Valor: R$ ${t.valor} | Data: ${t.data}${desc}`);
+          }
+        }
+        saida.textContent = linhas.join("\n");
+      } catch (err) {
+        saida.textContent = `=== EXTRATO BANCÁRIO ===\nErro: ${err.message}`;
+      }
+    }
+
+    async function sincronizarSessao() {
+      const data = await apiFetch("/api/sessao");
+      estado.usuario = data.autenticado ? data.usuario : null;
+      atualizarCabecalho();
+      renderizarContas();
+      await carregarExtrato();
+    }
+
+    async function alternarStatusConta(numero, novoEstado) {
+      try {
+        const data = await apiFetch(`/api/contas/${encodeURIComponent(numero)}/status`, {
+          method: "POST",
+          body: JSON.stringify({ ativa: novoEstado })
+        });
+        if (data.cliente) estado.cliente = data.cliente;
+        atualizarCabecalho();
+        renderizarContas();
+        mostrarFeedback("fb-operacao", data.mensagem, "ok");
+      } catch (err) {
+        mostrarFeedback("fb-operacao", err.message, "err");
+      }
+    }
+
+    document.getElementById("btn-registrar-usuario").addEventListener("click", async () => {
+      try {
+        const data = await apiFetch("/api/auth/registro", {
+          method: "POST",
+          body: JSON.stringify({
+            username: document.getElementById("auth-username").value,
+            senha: document.getElementById("auth-senha").value,
+            papel: document.getElementById("auth-papel").value
+          })
+        });
+        limparCampos(["auth-senha"]);
+        mostrarFeedback("fb-auth", data.mensagem, "ok");
+      } catch (err) {
+        mostrarFeedback("fb-auth", err.message, "err");
+      }
+    });
+
+    document.getElementById("btn-login").addEventListener("click", async () => {
+      try {
+        const data = await apiFetch("/api/auth/login", {
+          method: "POST",
+          body: JSON.stringify({
+            username: document.getElementById("auth-username").value,
+            senha: document.getElementById("auth-senha").value
+          })
+        });
+        estado.usuario = data.usuario;
+        limparCampos(["auth-username", "auth-senha"]);
+        atualizarCabecalho();
+        await carregarExtrato();
+        mostrarFeedback("fb-auth", data.mensagem, "ok");
+      } catch (err) {
+        limparCampos(["auth-senha"]);
+        mostrarFeedback("fb-auth", err.message, "err");
+      }
+    });
+
+    document.getElementById("btn-logout").addEventListener("click", async () => {
+      try {
+        const data = await apiFetch("/api/auth/logout", { method: "POST" });
+        estado.usuario = null;
+        estado.cliente = null;
+        limparTodosFormularios();
+        atualizarCabecalho();
+        renderizarContas();
+        await carregarExtrato();
+        mostrarFeedback("fb-auth", data.mensagem, "ok");
+      } catch (err) {
+        mostrarFeedback("fb-auth", err.message, "err");
+      }
+    });
+
+    document.getElementById("btn-cadastrar-cliente").addEventListener("click", async () => {
+      try {
+        const data = await apiFetch("/api/clientes", {
+          method: "POST",
+          body: JSON.stringify({
+            nome: document.getElementById("nome-cliente").value,
+            cpf: document.getElementById("cpf-cliente").value
+          })
+        });
+        estado.cliente = data.cliente;
+        limparCampos(["nome-cliente", "cpf-cliente"]);
+        atualizarCabecalho();
+        renderizarContas();
+        mostrarFeedback("fb-cliente", data.mensagem, "ok");
+      } catch (err) {
+        mostrarFeedback("fb-cliente", err.message, "err");
+      }
+    });
+
+    document.getElementById("btn-buscar-cliente").addEventListener("click", async () => {
+      try {
+        const cpf = document.getElementById("cpf-cliente").value.trim();
+        const data = await apiFetch(`/api/clientes/${encodeURIComponent(cpf)}`);
+        estado.cliente = data.cliente;
+        limparCampos(["nome-cliente", "cpf-cliente"]);
+        atualizarCabecalho();
+        renderizarContas();
+        mostrarFeedback("fb-cliente", `Cliente carregado: ${estado.cliente.nome}.`, "ok");
+      } catch (err) {
+        mostrarFeedback("fb-cliente", err.message, "err");
+      }
+    });
+
+    document.getElementById("btn-criar-conta").addEventListener("click", async () => {
+      try {
+        if (!estado.cliente) throw new Error("Cadastre ou busque um cliente primeiro.");
+        const data = await apiFetch("/api/contas", {
+          method: "POST",
+          body: JSON.stringify({
+            cpf_cliente: estado.cliente.cpf,
+            numero: document.getElementById("numero-conta").value,
+            agencia: document.getElementById("agencia-conta").value,
+            tipo: document.getElementById("tipo-conta").value
+          })
+        });
+        if (data.cliente) estado.cliente = data.cliente;
+        limparCampos(["numero-conta", "agencia-conta"]);
+        renderizarContas();
+        mostrarFeedback("fb-conta", data.mensagem, "ok");
+      } catch (err) {
+        mostrarFeedback("fb-conta", err.message, "err");
+      }
+    });
+
+    async function executarMovimentacao(tipo) {
+      try {
+        const numeroConta = document.getElementById("conta-origem").value;
+        const data = await apiFetch("/api/operacoes/movimentar", {
+          method: "POST",
+          body: JSON.stringify({
+            numero_conta: numeroConta,
+            tipo,
+            valor: document.getElementById("valor-operacao").value,
+            descricao: document.getElementById("descricao-operacao").value,
+            cpf_titular: estado.cliente ? estado.cliente.cpf : null
+          })
+        });
+        if (data.cliente) estado.cliente = data.cliente;
+        limparCampos(["valor-operacao", "descricao-operacao"]);
+        renderizarContas();
+        await carregarExtrato();
+        mostrarFeedback("fb-operacao", data.mensagem, "ok");
+      } catch (err) {
+        mostrarFeedback("fb-operacao", err.message, "err");
+      }
+    }
+
+    document.getElementById("btn-depositar").addEventListener("click", () => executarMovimentacao("Deposito"));
+    document.getElementById("btn-sacar").addEventListener("click", () => executarMovimentacao("Saque"));
+
+    document.getElementById("btn-transferir").addEventListener("click", async () => {
+      try {
+        const origem = document.getElementById("conta-origem").value;
+        const destino = document.getElementById("conta-destino").value;
+        const data = await apiFetch("/api/operacoes/transferir", {
+          method: "POST",
+          body: JSON.stringify({
+            conta_origem: origem,
+            conta_destino: destino,
+            valor: document.getElementById("valor-operacao").value,
+            descricao: document.getElementById("descricao-operacao").value,
+            cpf_titular: estado.cliente ? estado.cliente.cpf : null
+          })
+        });
+        if (data.cliente) estado.cliente = data.cliente;
+        limparCampos(["conta-destino", "valor-operacao", "descricao-operacao"]);
+        renderizarContas();
+        await carregarExtrato();
+        mostrarFeedback("fb-operacao", data.mensagem, "ok");
+      } catch (err) {
+        mostrarFeedback("fb-operacao", err.message, "err");
+      }
+    });
+
+    document.getElementById("conta-origem").addEventListener("change", () => aplicarEstadoControles());
+    document.getElementById("valor-operacao").addEventListener("input", () => aplicarEstadoControles());
+    document.getElementById("conta-destino").addEventListener("input", () => aplicarEstadoControles());
+
+    document.querySelectorAll("[data-filtro]").forEach((btn) => {
+      btn.addEventListener("click", () => carregarExtrato(btn.dataset.filtro));
+    });
+
+    aplicarEstadoControles();
+    sincronizarSessao().catch(() => {});
+  </script>
+</body>
+</html>

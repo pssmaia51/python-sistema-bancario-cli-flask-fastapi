@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema Bancário — Painel de Estudos (HTML/CSS)</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121a2f;
+      --surface-2: #18223d;
+      --border: #27355c;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, var(--bg), #0e162b 60%, #101b38);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 16px 48px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #06281e;
+    }
+
+    .btn-warning {
+      background: var(--warning);
+      color: #271700;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.ok {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    .feedback.err {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .contas-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .conta-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .saldo {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #93c5fd;
+    }
+
+    .status-ativa {
+      color: var(--success);
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+
+    .status-inativa {
+      color: var(--danger);
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+
+    pre.extrato {
+      background: #080d1a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      color: #cbd5e1;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.88rem;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+
+    .regras-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .regra-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .regra-box strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Sistema Bancário — Estudos Web</h1>
+        <p>Espelho visual das validações e regras de Cliente, Conta, Transacao e Operacao</p>
+      </div>
+      <div class="badge" id="cliente-ativo-badge">Cliente ativo: Nenhum</div>
+    </header>
+
+    <div class="grid">
+      <!-- 1. Cliente -->
+      <section class="card">
+        <h2>1. Cliente</h2>
+        <div class="form-group">
+          <label for="nome-cliente">Nome completo</label>
+          <input id="nome-cliente" type="text" placeholder="Ex.: Ana Souza" />
+        </div>
+        <div class="form-group">
+          <label for="cpf-cliente">CPF (11 dígitos válidos)</label>
+          <input id="cpf-cliente" type="text" maxlength="11" placeholder="Ex.: 52998224725" />
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" id="btn-cadastrar-cliente">Cadastrar Cliente</button>
+          <button class="btn-ghost" id="btn-cpf-exemplo">Gerar CPF Válido</button>
+        </div>
+        <div class="feedback" id="fb-cliente"></div>
+      </section>
+
+      <!-- 2. Conta -->
+      <section class="card">
+        <h2>2. Nova Conta</h2>
+        <div class="form-group">
+          <label for="numero-conta">Número da conta (números e opcionalmente 1 hífen)</label>
+          <input id="numero-conta" type="text" placeholder="Ex.: 1001-0" />
+        </div>
+        <div class="form-group">
+          <label for="agencia-conta">Agência (apenas números, preserva zeros)</label>
+          <input id="agencia-conta" type="text" placeholder="Ex.: 0001" />
+        </div>
+        <div class="form-group">
+          <label for="tipo-conta">Tipo de conta</label>
+          <select id="tipo-conta">
+            <option value="Corrente">Corrente</option>
+            <option value="Poupança">Poupança</option>
+          </select>
+        </div>
+        <button class="btn-primary" id="btn-criar-conta">Criar e Vincular Conta</button>
+        <div class="feedback" id="fb-conta"></div>
+      </section>
+
+      <!-- 3. Operações -->
+      <section class="card">
+        <h2>3. Operações Bancárias</h2>
+        <div class="form-group">
+          <label for="conta-origem">Conta principal / origem</label>
+          <select id="conta-origem"></select>
+        </div>
+        <div class="form-group">
+          <label for="conta-destino">Conta destino (apenas para transferência)</label>
+          <select id="conta-destino"></select>
+        </div>
+        <div class="form-group">
+          <label for="valor-operacao">Valor (R$, até 2 casas decimais)</label>
+          <input id="valor-operacao" type="text" placeholder="Ex.: 150.00 ou 150,00" />
+        </div>
+        <div class="form-group">
+          <label for="descricao-operacao">Descrição (opcional)</label>
+          <input id="descricao-operacao" type="text" placeholder="Ex.: Pagamento ou reserva" />
+        </div>
+        <div class="btn-row">
+          <button class="btn-success" id="btn-depositar">Depositar</button>
+          <button class="btn-warning" id="btn-sacar">Sacar</button>
+          <button class="btn-primary" id="btn-transferir">Transferir</button>
+        </div>
+        <div class="feedback" id="fb-operacao"></div>
+      </section>
+    </div>
+
+    <!-- Contas do Cliente -->
+    <section class="card" style="margin-bottom: 20px;">
+      <h2>Contas do Cliente Ativo</h2>
+      <div class="contas-lista" id="lista-contas">
+        <p style="color: var(--muted); font-size: 0.9rem;">Cadastre um cliente para visualizar e ativar/desativar contas.</p>
+      </div>
+    </section>
+
+    <!-- Extrato e Histórico -->
+    <section class="card" style="margin-bottom: 20px;">
+      <h2>Extrato e Histórico de Transações</h2>
+      <div class="btn-row" style="margin-bottom: 12px; margin-top: 0;">
+        <button class="btn-ghost" data-filtro="Todas">Todas</button>
+        <button class="btn-ghost" data-filtro="Deposito">Depósitos</button>
+        <button class="btn-ghost" data-filtro="Saque">Saques</button>
+        <button class="btn-ghost" data-filtro="Transferencia">Transferências</button>
+      </div>
+      <pre class="extrato" id="extrato-saida">=== EXTRATO BANCÁRIO ===
+Nenhuma transação registrada.</pre>
+    </section>
+
+    <!-- Resumo das Regras do Código Python -->
+    <section class="card">
+      <h2>Resumo das Regras do Seu Código Python</h2>
+      <div class="regras-grid">
+        <div class="regra-box">
+          <strong>CPF e Texto</strong>
+          CPF exige 11 dígitos numéricos, sem repetição total e com dígitos verificadores válidos. Nome exige letras.
+        </div>
+        <div class="regra-box">
+          <strong>Conta e Saldo</strong>
+          Inicia com saldo R$ 0.00 e ativa. Conta inativa bloqueia crédito e débito. Saque exige saldo suficiente.
+        </div>
+        <div class="regra-box">
+          <strong>Transferência Segura</strong>
+          Debita na origem e credita no destino; se o destino falhar (ex.: inativa), estorna na origem.
+        </div>
+        <div class="regra-box">
+          <strong>Valores Monetários</strong>
+          Exige valor positivo finito com no máximo 2 casas decimais (aceitando vírgula ou ponto na entrada).
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const estado = {
+      cliente: null,
+      transacoes: []
+    };
+
+    function mostrarFeedback(id, msg, tipo = "ok") {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.className = `feedback show ${tipo}`;
+    }
+
+    function validarTextoObrigatorio(valor, campo) {
+      if (typeof valor !== "string") throw new Error(`${campo} deve ser texto.`);
+      const limpo = valor.trim().replace(/\s+/g, " ");
+      if (!limpo) throw new Error(`${campo} é obrigatório.`);
+      if (!/[A-Za-zÀ-ÿ]/.test(limpo)) throw new Error(`${campo} deve conter letras.`);
+      return limpo;
+    }
+
+    function validarCPF(cpf) {
+      if (typeof cpf !== "string") throw new Error("O CPF deve ser texto.");
+      const limpo = cpf.trim();
+      if (!limpo) throw new Error("O CPF do cliente é obrigatório.");
+      if (!/^\d{11}$/.test(limpo)) throw new Error("O CPF deve conter exatamente 11 números.");
+      if (/^(\d)\1{10}$/.test(limpo)) throw new Error("O CPF informado é inválido.");
+
+      let soma1 = 0;
+      for (let i = 0; i < 9; i++) soma1 += Number(limpo[i]) * (10 - i);
+      let d1 = (soma1 * 10) % 11;
+      if (d1 === 10) d1 = 0;
+
+      let soma2 = 0;
+      for (let i = 0; i < 10; i++) soma2 += Number(limpo[i]) * (11 - i);
+      let d2 = (soma2 * 10) % 11;
+      if (d2 === 10) d2 = 0;
+
+      if (limpo.slice(-2) !== `${d1}${d2}`) {
+        throw new Error("O CPF informado possui dígitos verificadores inválidos.");
+      }
+      return limpo;
+    }
+
+    function gerarCPFValido() {
+      const n = Array.from({ length: 9 }, () => Math.floor(Math.random() * 10));
+      if (n.every((x) => x === n[0])) n[8] = (n[0] + 1) % 10;
+
+      let s1 = 0;
+      for (let i = 0; i < 9; i++) s1 += n[i] * (10 - i);
+      let d1 = (s1 * 10) % 11;
+      if (d1 === 10) d1 = 0;
+
+      let s2 = 0;
+      for (let i = 0; i < 9; i++) s2 += n[i] * (11 - i);
+      s2 += d1 * 2;
+      let d2 = (s2 * 10) % 11;
+      if (d2 === 10) d2 = 0;
+
+      return `${n.join("")}${d1}${d2}`;
+    }
+
+    function validarCodigoNumerico(valor, campo, permitirHifen = false) {
+      if (typeof valor !== "string") throw new Error(`${campo} deve ser texto.`);
+      const codigo = valor.replace(/\s+/g, "");
+      if (!codigo) throw new Error(`${campo} é obrigatório.`);
+
+      if (permitirHifen) {
+        const partes = codigo.split("-");
+        if (partes.length > 2 || partes.some((p) => !/^\d+$/.test(p) || p === "")) {
+          throw new Error(`${campo} deve conter apenas números (opcionalmente com um hífen).`);
+        }
+      } else if (!/^\d+$/.test(codigo)) {
+        throw new Error(`${campo} deve conter apenas números.`);
+      }
+      return codigo;
+    }
+
+    function validarValorCentavos(bruto) {
+      const normalizado = String(bruto).trim().replace(",", ".");
+      if (!normalizado || !/^\d+(\.\d{1,2})?$/.test(normalizado)) {
+        throw new Error("O valor deve ser positivo e ter no máximo 2 casas decimais.");
+      }
+      const centavos = Math.round(Number(normalizado) * 100);
+      if (!Number.isFinite(centavos) || centavos <= 0) {
+        throw new Error("O valor deve ser positivo e válido.");
+      }
+      return centavos;
+    }
+
+    function formatarCentavos(centavos) {
+      return `R$ ${(centavos / 100).toFixed(2)}`;
+    }
+
+    function atualizarInterface(filtro = "Todas") {
+      const badge = document.getElementById("cliente-ativo-badge");
+      const listaContas = document.getElementById("lista-contas");
+      const selOrigem = document.getElementById("conta-origem");
+      const selDestino = document.getElementById("conta-destino");
+
+      if (!estado.cliente) {
+        badge.textContent = "Cliente ativo: Nenhum";
+        listaContas.innerHTML = '<p style="color: var(--muted); font-size: 0.9rem;">Cadastre um cliente para visualizar e ativar/desativar contas.</p>';
+        selOrigem.innerHTML = "";
+        selDestino.innerHTML = "";
+      } else {
+        badge.textContent = `Cliente ativo: ${estado.cliente.nome} (CPF: ${estado.cliente.cpf})`;
+
+        if (estado.cliente.contas.length === 0) {
+          listaContas.innerHTML = '<p style="color: var(--muted); font-size: 0.9rem;">Nenhuma conta vinculada a este cliente ainda.</p>';
+          selOrigem.innerHTML = "";
+          selDestino.innerHTML = "";
+        } else {
+          listaContas.innerHTML = "";
+          selOrigem.innerHTML = "";
+          selDestino.innerHTML = "";
+
+          estado.cliente.contas.forEach((conta, idx) => {
+            const item = document.createElement("div");
+            item.className = "conta-item";
+            item.innerHTML = `
+              <div>
+                <strong>Conta ${conta.numero}</strong> • Agência ${conta.agencia} • ${conta.tipo}<br>
+                <span class="${conta.ativa ? "status-ativa" : "status-inativa"}">${conta.ativa ? "Ativa" : "Inativa"}</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span class="saldo">${formatarCentavos(conta.saldoCentavos)}</span>
+                <button class="btn-ghost" onclick="alternarEstadoConta(${idx})">
+                  ${conta.ativa ? "Desativar" : "Ativar"}
+                </button>
+              </div>
+            `;
+            listaContas.appendChild(item);
+
+            const rotulo = `${conta.numero} (${conta.tipo} - ${formatarCentavos(conta.saldoCentavos)})`;
+            selOrigem.add(new Option(rotulo, idx));
+            selDestino.add(new Option(rotulo, idx));
+          });
+        }
+      }
+
+      renderizarExtrato(filtro);
+    }
+
+    function alternarEstadoConta(idx) {
+      const conta = estado.cliente?.contas[idx];
+      if (!conta) return;
+      conta.ativa = !conta.ativa;
+      atualizarInterface();
+      mostrarFeedback("fb-operacao", `Conta ${conta.numero} ${conta.ativa ? "ativada" : "desativada"}.`, "ok");
+    }
+
+    function renderizarExtrato(filtro = "Todas") {
+      const saida = document.getElementById("extrato-saida");
+      const filtradas = filtro === "Todas"
+        ? estado.transacoes
+        : estado.transacoes.filter((t) => t.tipo === filtro);
+
+      const linhas = ["=== EXTRATO BANCÁRIO ==="];
+      if (filtradas.length === 0) {
+        linhas.push(filtro === "Todas"
+          ? "Nenhuma transação registrada."
+          : `Nenhuma transação do tipo '${filtro}'.`);
+      } else {
+        for (const t of filtradas) {
+          const desc = t.descricao ? ` | Descrição: ${t.descricao}` : "";
+          linhas.push(`- Tipo: ${t.tipo} | Valor: ${formatarCentavos(t.valorCentavos)} | Data: ${t.dataFormatada}${desc}`);
+        }
+      }
+
+      if (estado.cliente && estado.cliente.contas.length > 0) {
+        const idx = Number(document.getElementById("conta-origem").value || 0);
+        const conta = estado.cliente.contas[idx] || estado.cliente.contas[0];
+        linhas.push("-".repeat(24));
+        linhas.push(`Conta ${conta.numero} | Saldo atual: ${formatarCentavos(conta.saldoCentavos)}`);
+      }
+
+      saida.textContent = linhas.join("\n");
+    }
+
+    document.getElementById("btn-cpf-exemplo").addEventListener("click", () => {
+      document.getElementById("cpf-cliente").value = gerarCPFValido();
+    });
+
+    document.getElementById("btn-cadastrar-cliente").addEventListener("click", () => {
+      try {
+        const nome = validarTextoObrigatorio(document.getElementById("nome-cliente").value, "O nome do cliente");
+        const cpf = validarCPF(document.getElementById("cpf-cliente").value);
+        estado.cliente = { nome, cpf, contas: [] };
+        atualizarInterface();
+        mostrarFeedback("fb-cliente", `Cliente cadastrado: ${nome} (CPF: ${cpf}).`, "ok");
+      } catch (err) {
+        mostrarFeedback("fb-cliente", err.message, "err");
+      }
+    });
+
+    document.getElementById("btn-criar-conta").addEventListener("click", () => {
+      try {
+        if (!estado.cliente) throw new Error("Cadastre um cliente primeiro.");
+        const numero = validarCodigoNumerico(document.getElementById("numero-conta").value, "O número da conta", true);
+        const agencia = validarCodigoNumerico(document.getElementById("agencia-conta").value, "A agência", false);
+        const tipo = document.getElementById("tipo-conta").value;
+
+        if (estado.cliente.contas.some((c) => c.numero === numero)) {
+          throw new Error("Já existe uma conta com este número para o cliente.");
+        }
+
+        estado.cliente.contas.push({
+          numero,
+          agencia,
+          tipo,
+          saldoCentavos: 0,
+          ativa: true
+        });
+        atualizarInterface();
+        mostrarFeedback("fb-conta", `Conta ${numero} (${tipo}) criada e vinculada!`, "ok");
+      } catch (err) {
+        mostrarFeedback("fb-conta", err.message, "err");
+      }
+    });
+
+    function registrarTransacao(tipo, valorCentavos, descricao) {
+      const agora = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      const dataFormatada = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
+      estado.transacoes.push({
+        tipo,
+        valorCentavos,
+        descricao: descricao.trim(),
+        dataFormatada
+      });
+    }
+
+    function obterContaSelecionada(selectId, rotulo) {
+      if (!estado.cliente || estado.cliente.contas.length === 0) {
+        throw new Error(`Cadastre e selecione uma conta para ${rotulo}.`);
+      }
+      const idx = Number(document.getElementById(selectId).value);
+      const conta = estado.cliente.contas[idx];
+      if (!conta) throw new Error("Conta não encontrada.");
+      return conta;
+    }
+
+    document.getElementById("btn-depositar").addEventListener("click", () => {
+      try {
+        const conta = obterContaSelecionada("conta-origem", "depósito");
+        if (!conta.ativa) throw new Error("A conta está inativa.");
+        const centavos = validarValorCentavos(document.getElementById("valor-operacao").value);
+        const desc = document.getElementById("descricao-operacao").value || "Depósito em conta";
+
+        conta.saldoCentavos += centavos;
+        registrarTransacao("Deposito", centavos, desc);
+        atualizarInterface();
+        mostrarFeedback("fb-operacao", `Depósito de ${formatarCentavos(centavos)} realizado na conta ${conta.numero}.`, "ok");
+      } catch (err) {
+        mostrarFeedback("fb-operacao", err.message, "err");
+      }
+    });
+
+    document.getElementById("btn-sacar").addEventListener("click", () => {
+      try {
+        const conta = obterContaSelecionada("conta-origem", "saque");
+        if (!conta.ativa) throw new Error("A conta está inativa.");
+        const centavos = validarValorCentavos(document.getElementById("valor-operacao").value);
+        if (centavos > conta.saldoCentavos) throw new Error("Saldo insuficiente.");
+        const desc = document.getElementById("descricao-operacao").value || "Saque em conta";
+
+        conta.saldoCentavos -= centavos;
+        registrarTransacao("Saque", centavos, desc);
+        atualizarInterface();
+        mostrarFeedback("fb-operacao", `Saque de ${formatarCentavos(centavos)} realizado na conta ${conta.numero}.`, "ok");
+      } catch (err) {
+        mostrarFeedback("fb-operacao", err.message, "err");
+      }
+    });
+
+    document.getElementById("btn-transferir").addEventListener("click", () => {
+      try {
+        const origem = obterContaSelecionada("conta-origem", "origem");
+        const destino = obterContaSelecionada("conta-destino", "destino");
+        if (origem === destino) {
+          throw new Error("A conta de origem e a conta de destino devem ser diferentes.");
+        }
+        if (!origem.ativa) throw new Error("A conta está inativa.");
+        const centavos = validarValorCentavos(document.getElementById("valor-operacao").value);
+        if (centavos > origem.saldoCentavos) throw new Error("Saldo insuficiente.");
+        const desc = document.getElementById("descricao-operacao").value || "Transferência entre contas";
+
+        origem.saldoCentavos -= centavos;
+        if (!destino.ativa) {
+          origem.saldoCentavos += centavos;
+          atualizarInterface();
+          throw new Error("A conta está inativa. Transferência estornada na origem.");
+        }
+
+        destino.saldoCentavos += centavos;
+        registrarTransacao("Transferencia", centavos, desc);
+        atualizarInterface();
+        mostrarFeedback("fb-operacao", `Transferência de ${formatarCentavos(centavos)} da conta ${origem.numero} para ${destino.numero} concluída.`, "ok");
+      } catch (err) {
+        mostrarFeedback("fb-operacao", err.message, "err");
+      }
+    });
+
+    document.getElementById("conta-origem").addEventListener("change", () => atualizarInterface());
+
+    document.querySelectorAll("[data-filtro]").forEach((btn) => {
+      btn.addEventListener("click", () => atualizarInterface(btn.dataset.filtro));
+    });
+  </script>
+</body>
+</html>
